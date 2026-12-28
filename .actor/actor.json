@@ -22,6 +22,7 @@
         "type": "array",
         "description": "List of public websites to analyze (max 25 per batch run).",
         "editor": "stringList",
+        "prefill": ["https://apify.com"],
         "default": ["https://apify.com"]
       },
       "mode": {
@@ -29,6 +30,7 @@
         "type": "string",
         "description": "Choose which intelligence modules to execute.",
         "enum": ["full", "audit", "markdown", "signals"],
+        "prefill": "full",
         "default": "full"
       },
       "maxChars": {
