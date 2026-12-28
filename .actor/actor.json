@@ -1,0 +1,51 @@
+{
+  "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+  "actorSpecification": 1,
+  "name": "ai-site-intel-mcp",
+  "title": "AI Website Intelligence, llms.txt Auditor & B2B Signals (MCP + Batch)",
+  "description": "Lightweight HTTP/Cheerio MCP Server & Batch Actor for AI-readiness audits (llms.txt, robots.txt AI crawlers, JSON-LD), clean LLM Markdown extraction, B2B tech-stack signals, and competitor comparison with zero-charge-on-error PPE billing.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "meta": {
+    "templateId": "ts-mcp-empty",
+    "generatedBy": "ai-revenue-engines"
+  },
+  "inputSchema": {
+    "title": "AI Site Intelligence Input",
+    "description": "Provide one or more public HTTP/HTTPS URLs to audit for AI readiness, extract clean Markdown, and detect B2B tech-stack signals.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+      "urls": {
+        "title": "Target URLs",
+        "type": "array",
+        "description": "List of public websites to analyze (max 25 per batch run).",
+        "editor": "stringList",
+        "default": ["https://apify.com"]
+      },
+      "mode": {
+        "title": "Analysis Mode",
+        "type": "string",
+        "description": "Choose which intelligence modules to execute.",
+        "enum": ["full", "audit", "markdown", "signals"],
+        "default": "full"
+      },
+      "maxChars": {
+        "title": "Max Markdown Characters",
+        "type": "integer",
+        "description": "Maximum character length returned for extracted Markdown.",
+        "minimum": 500,
+        "maximum": 50000,
+        "default": 12000
+      }
+    },
+    "required": ["urls"]
+  },
+  "outputSchema": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "webServerMcpPath": "/mcp"
+}

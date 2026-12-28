@@ -1,0 +1,22 @@
+{
+  "site-audit": {
+    "eventTitle": "AI-Readiness & llms.txt Audit",
+    "eventDescription": "Audit 1 domain for llms.txt, robots.txt AI crawler policies, sitemap.xml, JSON-LD, SEO metadata, and readiness score (0-100). Never charged on failed fetches.",
+    "eventPriceUsd": 0.01
+  },
+  "markdown-extract": {
+    "eventTitle": "Clean LLM Markdown Extraction",
+    "eventDescription": "Extract boilerplate-free Markdown, word count, and token estimate from 1 public web page. Never charged on failed fetches.",
+    "eventPriceUsd": 0.005
+  },
+  "b2b-signals": {
+    "eventTitle": "B2B Tech-Stack & Signals",
+    "eventDescription": "Extract 20+ public tech-stack fingerprints, pricing/docs/careers/blog links, social profiles, and public mailto emails from 1 domain. Never charged on failed fetches.",
+    "eventPriceUsd": 0.015
+  },
+  "competitor-compare": {
+    "eventTitle": "Multi-Domain Competitor Compare",
+    "eventDescription": "Audit and rank 2-10 public domains side-by-side by AI readiness score, llms.txt adoption, and tech stack overlap.",
+    "eventPriceUsd": 0.03
+  }
+}

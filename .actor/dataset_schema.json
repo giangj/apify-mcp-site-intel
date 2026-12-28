@@ -1,0 +1,36 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Site Intelligence Overview",
+      "transformation": {
+        "fields": [
+          "url",
+          "aiReadinessScore",
+          "hasLlmsTxt",
+          "hasSitemapXml",
+          "jsonLdCount",
+          "techStack",
+          "wordCount",
+          "estimatedTokens",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "url": { "label": "URL", "format": "link" },
+          "aiReadinessScore": { "label": "AI Score (0-100)", "format": "number" },
+          "hasLlmsTxt": { "label": "llms.txt", "format": "boolean" },
+          "hasSitemapXml": { "label": "sitemap.xml", "format": "boolean" },
+          "jsonLdCount": { "label": "JSON-LD", "format": "number" },
+          "techStack": { "label": "Tech Stack", "format": "array" },
+          "wordCount": { "label": "Words", "format": "number" },
+          "estimatedTokens": { "label": "Est. Tokens", "format": "number" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}

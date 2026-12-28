@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "AI Site Intelligence Output",
+  "description": "Structured audit, clean Markdown, and B2B signals stored in the default dataset.",
+  "type": "object",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Results Dataset",
+      "description": "Dataset items containing AI-readiness score, Markdown, and B2B tech-stack signals.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
