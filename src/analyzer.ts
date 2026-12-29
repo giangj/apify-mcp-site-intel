@@ -104,6 +104,35 @@ const TARGET_CRAWLERS: Array<keyof AiCrawlerPolicy> = [
 ];
 
 const IGNORED_EMAIL_EXTENSIONS = /\.(png|jpe?g|gif|svg|webp|ico|css|js|woff2?)$/i;
+const IGNORED_EMAIL_DOMAINS = new Set([
+    'example.com',
+    'example.org',
+    'example.net',
+    'sentry.io',
+    'wixpress.com',
+    'schema.org',
+    'w3.org',
+    'localhost',
+]);
+
+function isCleanPublicEmail(raw: string): boolean {
+    const email = raw.trim().toLowerCase().split('?')[0];
+    if (!email || email.length < 6 || email.length > 120) return false;
+    const parts = email.split('@');
+    if (parts.length !== 2) return false;
+    const [, domain] = parts;
+    if (!domain || !domain.includes('.')) return false;
+    if (IGNORED_EMAIL_EXTENSIONS.test(email)) return false;
+    if (IGNORED_EMAIL_DOMAINS.has(domain)) return false;
+    if (domain.endsWith('.sentry.io') || domain.endsWith('.wixpress.com')) return false;
+    return true;
+}
+
+function isSocialShareUrl(lowerUrl: string): boolean {
+    return /linkedin\.com\/(?:sharearticle|sharing\/)|(?:twitter\.com|x\.com)\/(?:intent\/|share\b)|facebook\.com\/sharer(?:\.php)?/i.test(
+        lowerUrl,
+    );
+}
 
 interface TechRule {
     name: string;
@@ -153,6 +182,33 @@ export function estimateTokens(text: string): number {
     return Math.ceil(text.length / 4);
 }
 
+function tableToMarkdown($: ReturnType<typeof load>, tableEl: Parameters<ReturnType<typeof load>>[0]): string {
+    const rows: string[][] = [];
+    $(tableEl)
+        .find('tr')
+        .each((_, tr) => {
+            const cells: string[] = [];
+            $(tr)
+                .children('th, td')
+                .each((__, cell) => {
+                    const cellText = normalizeText($(cell).text()).replace(/\|/g, '\\|');
+                    cells.push(cellText);
+                });
+            if (cells.length > 0 && cells.some((c) => c.length > 0)) {
+                rows.push(cells);
+            }
+        });
+    if (rows.length === 0) return '';
+
+    const colCount = Math.max(...rows.map((r) => r.length));
+    const padRow = (r: string[]) =>
+        `| ${Array.from({ length: colCount }, (_, i) => r[i] ?? '').join(' | ')} |`;
+    const header = padRow(rows[0]);
+    const divider = `| ${Array.from({ length: colCount }, () => '---').join(' | ')} |`;
+    const body = rows.slice(1).map(padRow);
+    return [header, divider, ...body].join('\n');
+}
+
 /**
  * Converts HTML into clean, LLM-friendly Markdown while stripping noisy boilerplate.
  */
@@ -168,11 +224,17 @@ export function htmlToCleanMarkdown(
     const root = $('main').length > 0 ? $('main').first() : $('article').length > 0 ? $('article').first() : $('body');
     const blocks: string[] = [];
 
-    root.find('h1, h2, h3, h4, h5, h6, p, li, pre, blockquote').each((_, el) => {
+    root.find('h1, h2, h3, h4, h5, h6, p, li, pre, blockquote, table').each((_, el) => {
         const node = $(el);
-        if (node.parents('pre, blockquote').length > 0 && el.tagName !== 'pre') return;
-
         const tag = el.tagName.toLowerCase();
+        if (node.parents('pre, blockquote, table').length > 0 && tag !== 'pre' && tag !== 'table') return;
+
+        if (tag === 'table') {
+            const mdTable = tableToMarkdown($, el);
+            if (mdTable) blocks.push(mdTable);
+            return;
+        }
+
         const rawText = tag === 'pre' ? node.text().trim() : normalizeText(node.text());
         if (!rawText) return;
 
@@ -414,7 +476,7 @@ export function extractB2bSignalsFromHtml(
 
         if (href.toLowerCase().startsWith('mailto:')) {
             const addr = href.slice(7).split('?')[0].trim().toLowerCase();
-            if (addr && addr.includes('@') && !IGNORED_EMAIL_EXTENSIONS.test(addr)) {
+            if (isCleanPublicEmail(addr)) {
                 emailSet.add(addr);
             }
             return;
@@ -437,19 +499,27 @@ export function extractB2bSignalsFromHtml(
             blogUrl = resolved;
         }
 
-        if (!socialLinks.github && lowerUrl.includes('github.com/')) socialLinks.github = resolved;
-        if (!socialLinks.linkedin && lowerUrl.includes('linkedin.com/')) socialLinks.linkedin = resolved;
-        if (!socialLinks.twitter && (lowerUrl.includes('twitter.com/') || lowerUrl.includes('x.com/'))) {
-            socialLinks.twitter = resolved;
+        if (!isSocialShareUrl(lowerUrl)) {
+            if (!socialLinks.github && lowerUrl.includes('github.com/')) socialLinks.github = resolved;
+            if (lowerUrl.includes('linkedin.com/')) {
+                if (!socialLinks.linkedin || (!socialLinks.linkedin.toLowerCase().includes('/company/') && lowerUrl.includes('/company/'))) {
+                    socialLinks.linkedin = resolved;
+                }
+            }
+            if (!socialLinks.twitter && (lowerUrl.includes('twitter.com/') || lowerUrl.includes('x.com/'))) {
+                socialLinks.twitter = resolved;
+            }
+            if (!socialLinks.youtube && lowerUrl.includes('youtube.com/')) socialLinks.youtube = resolved;
         }
-        if (!socialLinks.youtube && lowerUrl.includes('youtube.com/')) socialLinks.youtube = resolved;
     });
 
-    const visibleText = $('body').text() ?? '';
+    const visibleClone = load(html);
+    visibleClone('script, style, noscript, svg').remove();
+    const visibleText = visibleClone('body').text() ?? '';
     const emailMatches = visibleText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) ?? [];
     for (const rawEmail of emailMatches) {
         const cleaned = rawEmail.toLowerCase();
-        if (!IGNORED_EMAIL_EXTENSIONS.test(cleaned) && cleaned.length <= 120) {
+        if (isCleanPublicEmail(cleaned)) {
             emailSet.add(cleaned);
         }
     }
