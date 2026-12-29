@@ -130,6 +130,33 @@ describe('Core analyzers', () => {
         expect(signals.publicEmails).toEqual(['hello@acme.example.com']);
     });
 
+    it('renders HTML tables as GFM Markdown tables and filters script/junk emails & social share URLs', () => {
+        const tableHtml = `<!doctype html><html><head><title>Pricing</title></head><body><main>
+            <h1>Plans</h1>
+            <table>
+                <thead><tr><th>Plan</th><th>Price | Info</th></tr></thead>
+                <tbody><tr><td>Starter</td><td>$10/mo</td></tr><tr><td>Pro</td><td>$49/mo</td></tr></tbody>
+            </table>
+            <script>const err = "leak@sentry.io"; const demo = "user@example.com";</script>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://acme.io">Share</a>
+            <a href="https://www.linkedin.com/company/acme-io">Company</a>
+            <a href="https://twitter.com/intent/tweet?text=hi">Tweet</a>
+            <a href="https://x.com/acmeio">X</a>
+            <p>Email sales@acme.io</p>
+        </main></body></html>`;
+
+        const md = htmlToCleanMarkdown(tableHtml);
+        expect(md.markdown).toContain('| Plan | Price \\| Info |');
+        expect(md.markdown).toContain('| --- | --- |');
+        expect(md.markdown).toContain('| Starter | $10/mo |');
+        expect(md.markdown).toContain('| Pro | $49/mo |');
+
+        const sig = extractB2bSignalsFromHtml('https://acme.io/', tableHtml, {});
+        expect(sig.publicEmails).toEqual(['sales@acme.io']);
+        expect(sig.socialLinks.linkedin).toBe('https://www.linkedin.com/company/acme-io');
+        expect(sig.socialLinks.twitter).toBe('https://x.com/acmeio');
+    });
+
     it('parses robots.txt AI crawler policies accurately', () => {
         const robots = [
             'User-agent: GPTBot',
