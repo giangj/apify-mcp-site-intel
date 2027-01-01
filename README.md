@@ -1,6 +1,7 @@
 # AI Website Intelligence, `llms.txt` Auditor & RAG Markdown Extractor (MCP + Batch)
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-giangj-apify-mcp-site-intel-1d31f4a5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-giangj-apify-mcp-site-intel-1d31f4a5)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/giangj/apify-mcp-site-intel)
 
 Lightweight **HTTP + Cheerio** Apify Actor and **Model Context Protocol (MCP)** Server built for **AI agents** (**Claude Desktop**, **Cursor**, **n8n**, **Make.com**), **RAG pipelines**, and **AI SEO (GEO)** teams. Fast execution (~3s per site), zero headless browser overhead, and transparent **Pay-Per-Event (PPE)** billing.
 
