@@ -2,6 +2,7 @@
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-giangj-apify-mcp-site-intel-1d31f4a5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-giangj-apify-mcp-site-intel-1d31f4a5)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/giangj/apify-mcp-site-intel)
+[![giangj/apify-mcp-site-intel MCP server](https://glama.ai/mcp/servers/giangj/apify-mcp-site-intel/badges/score.svg)](https://glama.ai/mcp/servers/giangj/apify-mcp-site-intel)
 
 Lightweight **HTTP + Cheerio** Apify Actor and **Model Context Protocol (MCP)** Server built for **AI agents** (**Claude Desktop**, **Cursor**, **n8n**, **Make.com**), **RAG pipelines**, and **AI SEO (GEO)** teams. Fast execution (~3s per site), zero headless browser overhead, and transparent **Pay-Per-Event (PPE)** billing.
 
@@ -154,6 +155,13 @@ No. It fetches strictly public HTTP/HTTPS pages with a `10s` timeout and `2MB` p
 
 - Free FinOps Tool: [AI API Cost & Automation ROI Calculator](https://giangj.github.io/ai-stack-calc-web/)
 - Strategy Lab: [giangj/revenue-engine-lab](https://github.com/giangj/revenue-engine-lab)
+
+## Try it on Glama
+
+View this server's listing on [Glama](https://glama.ai/mcp/servers/giangj/apify-mcp-site-intel) to:
+
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## License
 
